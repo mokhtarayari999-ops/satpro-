@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<title>SatPro TN</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--inp:#334155;--pri:#3b82f6;--acc:#10b981;--warn:#f59e0b;--dan:#ef4444;--txt:#f8fafc;--mut:#94a3b8;--brd:#334155}
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui,-apple-system,sans-serif}
+body{background:var(--bg);color:var(--txt);padding-bottom:80px;line-height:1.5}
+header{background:var(--card);padding:15px 20px;border-bottom:1px solid var(--brd);position:sticky;top:0;z-index:100;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:1.2rem;font-weight:800}.logo span{background:var(--pri);padding:2px 8px;border-radius:6px;font-size:.8rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px}
+.sbox{background:var(--card);padding:10px;border-radius:10px;text-align:center;border:1px solid var(--brd)}
+.sval{font-size:1.1rem;font-weight:800;color:var(--acc)}.sval.w{color:var(--warn)}.sval.b{color:var(--pri)}
+.slbl{font-size:.7rem;color:var(--mut)}
+.cnt{padding:0 12px;max-width:800px;margin:auto}
+.tab{display:none}.tab.active{display:block}
+.srch{width:100%;padding:12px;background:var(--card);border:1px solid var(--brd);border-radius:10px;color:#fff;margin-bottom:12px;outline:none}
+.card{background:var(--card);border:1px solid var(--brd);border-radius:12px;padding:14px;margin-bottom:10px}
+.chdr{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+.cttl{font-weight:700;font-size:1rem}
+.bdg{padding:3px 8px;border-radius:6px;font-size:.75rem;font-weight:700}
+.bdg-d{background:rgba(239,68,68,.2);color:#fca5a5;border:1px solid var(--dan)}
+.bdg-s{background:rgba(16,185,129,.2);color:#6ee7b7;border:1px solid var(--acc)}
+.bdg-w{background:rgba(245,158,11,.2);color:#fcd34d;border:1px solid var(--warn)}
+.bdg-i{background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid var(--pri)}
+.cpill{display:inline-block;background:var(--bg);border:1px solid var(--pri);color:#60a5fa;font-family:monospace;padding:4px 10px;border-radius:6px;font-size:.9rem;font-weight:700;margin:4px 0;direction:ltr}
+.steps{padding-right:18px;color:#cbd5e1;font-size:.88rem}.steps li{margin-bottom:4px}
+.fg{margin-bottom:10px}.fg label{display:block;font-size:.8rem;color:var(--mut);margin-bottom:4px}
+.fc{width:100%;padding:10px;background:var(--inp);border:1px solid var(--brd);border-radius:8px;color:#fff}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:10px 14px;border-radius:8px;font-weight:700;font-size:.88rem;border:none;cursor:pointer;text-decoration:none}
+.btn-p{background:var(--pri);color:#fff;width:100%}
+.btn-wa{background:#25d366;color:#000;padding:6px 10px;font-size:.8rem}
+.btn-del{background:rgba(239,68,68,.15);color:var(--dan);padding:6px 10px;font-size:.8rem}
+.btn-lnk{background:var(--inp);color:#fff;width:100%;justify-content:space-between;margin-bottom:8px}
+.fbox{display:flex;justify-content:space-between;background:var(--bg);padding:10px;border-radius:8px;margin-top:8px;direction:ltr;font-family:monospace;border:1px dashed var(--brd)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--brd);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 0;z-index:1000}
+.nitem{display:flex;flex-direction:column;align-items:center;color:var(--mut);font-size:.7rem;font-weight:600;background:none;border:none;cursor:pointer;gap:3px}
+.nitem.active{color:var(--pri)}.nicon{font-size:1.2rem}
+.pills{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:8px}
+.pill{background:var(--card);border:1px solid var(--brd);color:var(--mut);padding:5px 12px;border-radius:20px;font-size:.8rem;white-space:nowrap;cursor:pointer}
+.pill.active{background:var(--pri);color:#fff;border-color:var(--pri)}
+</style>
+</head>
+<body>
+<header><div class="logo">📡 SatPro <span>TN</span></div><div style="font-size:.8rem;color:var(--acc);font-weight:700">● Offline</div></header>
+<div class="stats">
+<div class="sbox"><div class="sval b" id="st-c">0</div><div class="slbl">حريف</div></div>
+<div class="sbox"><div class="sval w" id="st-e">0</div><div class="slbl">قريب يوفى</div></div>
+<div class="sbox"><div class="sval" id="st-p">0 DT</div><div class="slbl">صافي الربح</div></div>
+</div>
+<div class="cnt">
+<div id="t-err" class="tab active"><input type="text" class="srch" id="q-err" placeholder="🔍 ابحث على عطب (Boot, SW is wrong, Server...)" onkeyup="fErr()"><div id="l-err"></div></div>
+<div id="t-cod" class="tab"><input type="text" class="srch" id="q-cod" placeholder="🔍 ابحث على ماركة (Géant, Starsat, Echolink...)" onkeyup="fCod()"><div id="l-cod"></div></div>
+<div id="t-frq" class="tab">
+<div class="pills"><button class="pill active" onclick="sSat('ALL',this)">الكل</button><button class="pill" onclick="sSat('Nilesat',this)">Nilesat</button><button class="pill" onclick="sSat('Astra',this)">Astra</button><button class="pill" onclick="sSat('Hotbird',this)">Hotbird</button></div>
+<input type="text" class="srch" id="q-frq" placeholder="🔍 ابحث على باقة أو تردد..." onkeyup="fFrq()"><div id="l-frq"></div>
+  </div>
+  <div id="t-cli" class="tab">
+<div class="card">
+<div class="cttl" style="margin-bottom:10px;color:var(--pri)">➕ إضافة حريف جديد</div>
+<form id="c-form" onsubmit="addC(event)">
+<div class="frow"><div class="fg"><label>الاسم</label><input type="text" class="fc" id="cn" required placeholder="فلان"></div><div class="fg"><label>الهاتف</label><input type="tel" class="fc" id="cp" required placeholder="22123456"></div></div>
+<div class="frow"><div class="fg"><label>السيرفر/الجهاز</label><input type="text" class="fc" id="cs" required placeholder="Forever / Lynx"></div><div class="fg"><label>تاريخ الانتهاء</label><input type="date" class="fc" id="ce" required></div></div>
+<div class="frow"><div class="fg"><label>سوم الجملة (DT)</label><input type="number" class="fc" id="cc" required placeholder="25"></div><div class="fg"><label>سوم البيع (DT)</label><input type="number" class="fc" id="cpr" required placeholder="50"></div></div>
+<button type="submit" class="btn btn-p">💾 حفظ الحريف</button>
+</form>
+</div>
+<input type="text" class="srch" id="q-cli" placeholder="🔍 ابحث على حريف..." onkeyup="rCli()"><div id="l-cli"></div>
+</div>
+<div id="t-fls" class="tab">
+<div class="card"><div class="cttl" style="margin-bottom:8px">📥 مواقع تحميل الفلاشات</div>
+<a href="https://zinetsatdw.com" target="_blank" class="btn btn-lnk"><span>🌐 Zinetsatdw (Géant)</span><span>⬅️</span></a>
+<a href="https://swdw.net" target="_blank" class="btn btn-lnk"><span>🌐 SWDW (Starsat)</span><span>⬅️</span></a>
+<a href="https://g-sat.net" target="_blank" class="btn btn-lnk"><span>🌐 G-Sat (الكل)</span><span>⬅️</span></a>
+<a href="https://satdw.com" target="_blank" class="btn btn-lnk"><span>🌐 SatDW (Echolink/Tiger)</span><span>⬅️</span></a>
+</div>
+<div class="card"><div class="cttl" style="color:var(--warn);margin-bottom:6px">⚠️ نصائح قبل الفلاش</div>
+<ul class="steps"><li>تأكد من الموديل الدقيق (مثلاً Hybrid موش Plus).</li><li>فرمت الـ USB بصيغة FAT32.</li><li>ما تقصش الضوء وقت التحديث باش ما يطيحش BOOT.</li></ul>
+</div>
+</div>
+</div>
+<nav class="nav">
+<button class="nitem active" onclick="sw('t-err',this)"><span class="nicon">🛠️</span>الأعطال</button>
+<button class="nitem" onclick="sw('t-cod',this)"><span class="nicon">🔑</span>الأكواد</button>
+<button class="nitem" onclick="sw('t-frq',this)"><span class="nicon">📡</span>الترددات</button>
+<button class="nitem" onclick="sw('t-cli',this)"><span class="nicon">👥</span>الحرفاء</button>
+<button class="nitem" onclick="sw('t-fls',this)"><span class="nicon">📥</span>الفلاشات</button>
+</nav>
+<script>
+const dErr=[
+{t:"SW is wrong, please download again! 2",g:"سوفتوير",b:"bdg-d",s:["السبب: فلاش غالط ما يطابقش سيريال الجهاز.","الحل 1: هبط آخر فلاش رسمي للموديل الصحيح.","الحل 2: مرر ملف Middle Soft أولاً ثم التحديث الأخير.","الحل 3: التمرير باللودر (RS232) على البيسي."]},
+{t:"الجهاز عالق على BOOT أو ON",g:"إقلاع",b:"bdg-d",s:["السبب: انقطاع الضوء وقت التحديث أو تلف الفلاشة.","الحل: حط آخر تحديث في USB مفرمت FAT32 وسميه rom.bin.","اطفي الجهاز من التالي، ركب USB، انزل على زر Power في الواجهة وشعل من التالي حتى يبدأ العد."]},
+{t:"Server Disconnected (السيرفر غير متصل)",g:"سيرفر",b:"bdg-w",s:["تأكد من الأنترنت (جرب YouTube في الجهاز).","ادخل لـ Server Settings وامشي لآخر سيرفر (40 أو 15).","انزل F1 (أو الأخضر) واختار Oui لإعادة ضبط السيرفر.","تأكد من تاريخ الصلاحية (Valid Date)."]},
+{t:"No Signal (لا توجد إشارة) في قنوات معينة",g:"إشارة",b:"bdg-i",s:["كان قصو قنوات V وبقاو H: المشكل من رأس الصحن (LNB) أو الخيط.","تأكد إنو LNB Power محطوط على ON.","كان الإشارة ضعيفة في HD برك: الصحن يحتاج تعديل دقيق."]},
+{t:"تقطيع في IPTV رغم الأنترنت باهية",g:"IPTV",b:"bdg-w",s:["اطفي الراوتر والريسيبتور دقيقة وعاود شعلهم.","بدل الـ DNS في الجهاز لـ 8.8.8.8 أو 1.1.1.1.","يفضل تربط الجهاز بكابل RJ45 بدل الواي فاي."]}
+];
+const dCod=[
+{b:"Géant (GN-2500 / Hybrid / Plus / Mamo / RS8)",c:[{l:"تفعيل/إلغاء الباتش",v:"F1 + 000"},{l:"قائمة السيرفر",v:"F1 + 111"},{l:"شفرات BISS",v:"F1 + 333"}]},
+{b:"Starsat (2000 Hyper / Extreme / 4080)",c:[{l:"تفعيل الباتش",v:"F1 + 000"},{l:"وضع السيرفر",v:"F1 + 111"},{l:"قائمة السيرفرات",v:"F1 + 666"}]},
+{b:"Echolink & Vision (Tornado / Femto / Zen)",c:[{l:"إظهار السيرفر",v:"Menu -> Settings -> اكتب 6666 أو 8888"},{l:"شفرة BISS",v:"الزر الأزرق أو 0000"}]},
+{b:"Condor & Tiger",c:[{l:"تفعيل الباتش",v:"F1 + 000"},{l:"قائمة السيرفر",v:"F1 + 111 أو F1 + 666"}]},
+{b:"أجهزة Mini HD (معالج Sunplus)",c:[{l:"إظهار السيرفر و IPTV",v:"Menu -> Réglage -> اكتب 1506 أو 2507 (أو 6666)"}]}
+];
+const dFrq=[
+{s:"Nilesat",n:"الباقة التونسية (الوطنية 1 و 2 + التاسعة + الحوار)",p:"11657 V 27500"},
+{s:"Nilesat",n:"أقوى تردد لضبط صحن نايل سات",p:"11938 V 27500"},
+{s:"Nilesat",n:"أضعف تردد لضبط الإشارة بدقة",p:"11555 V 27500"},
+{s:"Nilesat",n:"باقة MBC HD الكاملة",p:"11470 V 27500"},
+{s:"Nilesat",n:"قنوات beIN الإخبارية والمفتوحة",p:"11054 H 27500"},
+{s:"Astra",n:"باقة Canal+ France",p:"12012 V 29700"},
+{s:"Astra",n:"قنوات beIN Sports France",p:"11856 V 29700"},
+{s:"Astra",n:"أقوى تردد لضبط أسترا 19.2",p:"11597 V 22000"},
+{s:"Hotbird",n:"باقة Eleven Sports",p:"11488 H 27500"}
+];
+function rErr(l=dErr){document.getElementById('l-err').innerHTML=l.map(i=>`<div class="card"><div class="chdr"><div class="cttl">${i.t}</div><span class="bdg ${i.b}">${i.g}</span></div><ul class="steps">${i.s.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}
+function fErr(){const q=document.getElementById('q-err').value.toLowerCase();rErr(dErr.filter(i=>i.t.toLowerCase().includes(q)||i.s.some(x=>x.toLowerCase().includes(q))))}
+function rCod(l=dCod){document.getElementById('l-cod').innerHTML=l.map(i=>`<div class="card"><div class="cttl" style="margin-bottom:8px">${i.b}</div>${i.c.map(x=>`<div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--brd);padding:6px 0"><span style="font-size:.85rem">${x.l}</span><span class="cpill">${x.v}</span></div>`).join('')}</div>`).join('')}
+function fCod(){const q=document.getElementById('q-cod').value.toLowerCase();rCod(dCod.filter(i=>i.b.toLowerCase().includes(q)))}
+let cSat='ALL';
+function sSat(s,b){cSat=s;document.querySelectorAll('.pill').forEach(p=>p.classList.remove('active'));b.classList.add('active');fFrq()}
+function fFrq(){const q=document.getElementById('q-frq').value.toLowerCase();const f=dFrq.filter(i=>(cSat==='ALL'||i.s===cSat)&&(i.n.toLowerCase().includes(q)||i.p.toLowerCase().includes(q)));document.getElementById('l-frq').innerHTML=f.map(i=>`<div class="card"><div class="chdr"><div class="cttl" style="font-size:.92rem">${i.n}</div><span class="bdg bdg-i">${i.s}</span></div><div class="fbox"><span style="color:var(--acc);font-weight:700">${i.p}</span></div></div>`).join('')}
+let clis=JSON.parse(localStorage.getItem('sp_c'))||[];
+function svC(){localStorage.setItem('sp_c',JSON.stringify(clis));rCli();upS()}
+function addC(e){e.preventDefault();clis.unshift({id:Date.now(),n:document.getElementById('cn').value,p:document.getElementById('cp').value,s:document.getElementById('cs').value,e:document.getElementById('ce').value,c:+document.getElementById('cc').value,pr:+document.getElementById('cpr').value});document.getElementById('c-form').reset();svC()}
+function delC(id){if(confirm("حذف الحريف؟")){clis=clis.filter(c=>c.id!==id);svC()}}
+function dLft(d){const t=new Date();t.setHours(0,0,0,0);return Math.ceil((new Date(d)-t)/(864e5))}
+function rCli(){const q=document.getElementById('q-cli').value.toLowerCase();const f=clis.filter(c=>c.n.toLowerCase().includes(q)||c.p.includes(q)||c.s.toLowerCase().includes(q));const el=document.getElementById('l-cli');if(!f.length){el.innerHTML='<div style="text-align:center;color:var(--mut);padding:20px">ما فماش حرفاء مسجلين.</div>';return}el.innerHTML=f.map(c=>{const d=dLft(c.e),pf=c.pr-c.c;let b=`<span class="bdg bdg-s">باقي ${d} يوم</span>`;if(d<0)b=`<span class="bdg bdg-d">وفى عندو ${Math.abs(d)} يوم</span>`;else if(d<=7)b=`<span class="bdg bdg-w">قريب يوفى (${d} أيام)</span>`;let ph=c.p.replace(/\s+/g,'');if(ph.length===8)ph='216'+ph;const msg=encodeURIComponent(`عسلامة سي ${c.n}، اشتراك (${c.s}) قريب يوفى نهار ${c.e}. كان تحب نجددولك مرحبا بيك!`);return`<div class="card"><div class="chdr"><div><div class="cttl">${c.n}</div><div style="font-size:.8rem;color:var(--mut)">${c.p} | ${c.s}</div></div>${b}</div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:8px;border-top:1px solid var(--brd)"><div style="font-size:.82rem">الربح: <strong style="color:var(--acc)">+${pf} DT</strong> (${c.e})</div><div style="display:flex;gap:5px"><a href="https://wa.me{ph}?text=${msg}" target="_blank" class="btn btn-wa">واتساب</a><button onclick="delC(${c.id})" class="btn btn-del">حذف</button></div></div></div>`}).join('')}
+function upS(){document.getElementById('st-c').innerText=clis.length;document.getElementById('st-e').innerText=clis.filter(c=>dLft(c.e)<=7).length;document.getElementById('st-p').innerText=clis.reduce((s,c)=>s+(c.pr-c.c),0)+" DT"}
+function sw(id,b){document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));document.querySelectorAll('.nitem').forEach(n=>n.classList.remove('active'));document.getElementById(id).classList.add('active');b.classList.add('active')}
+rErr();rCod();fFrq();rCli();upS();
+</script>
+</body>
+                    </html>
+  
